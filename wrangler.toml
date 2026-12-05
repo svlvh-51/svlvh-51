@@ -11,3 +11,8 @@ binding = "AI"
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
+
+[vars]
+GROQ_FAST = "openai/gpt-oss-20b"
+GROQ_DEEP = "openai/gpt-oss-120b"
+CF_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast"

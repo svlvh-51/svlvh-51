@@ -611,14 +611,9 @@ const now=()=>new Date().toLocaleTimeString(lang==='ar'?'ar-EG-u-nu-latn':'en-US
 const R=[[/تصميم|بريف|ملف|تحليل|خطة|منافس|plan|brief|analy/i,'Gemini · 2.5 Pro','محتاج فهم ملفاتك','4.1',1],[/[\s\S]/,'Groq · llama-3.3-70b','سؤال سريع','1.0',0]];
 const hist=[],KEY='s51key';
 async function api(path,body){
-  let k=L(KEY);
-  for(let i=0;i<2;i++){
-    if(!k){k=prompt('كلمة السر بتاعتك (APP_PASSCODE)')||'';if(!k)throw new Error('اتلغى');L(KEY,k)}
-    const r=await fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-app-key':k},body:body?JSON.stringify(body):undefined});
-    if(r.status===401){L(KEY,'');k='';continue}
-    return r;
-  }
-  throw new Error('كلمة السر غلط');
+  const r=await fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401&&window.s51gate)window.s51gate();
+  return r;
 }
 const fmt=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
 async function send(){
@@ -763,6 +758,46 @@ setLang(q.get('lang')==='en'||(!q.get('lang')&&L('s51lang')==='en')?'en':'ar');
 go(location.hash.slice(1)||'chat',false);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(view==='spaces')layout();else scrollDown()});
 addEventListener('load',scrollDown);
+})();
+</script>
+<div id="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-logo">51</div>
+    <h2>ادخل بحسابك في جوجل</h2>
+    <p>التطبيق لكل واحد بحسابه. مفيش دخول من غير حساب جوجل.</p>
+    <div id="gbtn"></div>
+    <p class="gate-err" id="gate-err"></p>
+  </div>
+</div>
+<style>
+#gate{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:var(--navy-deep,#0b1721);padding:24px}
+#gate[hidden]{display:none}
+.gate-card{max-width:380px;width:100%;text-align:center;background:var(--navy-card,#16293a);border:1px solid var(--line,rgba(134,187,219,.14));border-radius:20px;padding:28px 22px;box-shadow:var(--shadow,0 18px 50px rgba(0,0,0,.35))}
+.gate-logo{width:52px;height:52px;margin:0 auto 14px;border-radius:14px;background:var(--navy,#132634);display:grid;place-items:center;font-family:"DejaVu Sans Condensed",Almarai,sans-serif;font-weight:700;font-size:24px;color:var(--sky,#86BBDB);border:1px solid var(--line,rgba(134,187,219,.14))}
+.gate-card h2{font-size:19px;margin:0 0 8px;color:var(--text,#E8EFF5)}
+.gate-card p{font-size:13.5px;line-height:1.7;color:var(--text-dim,#9DB0BE);margin:0 0 18px}
+#gbtn{display:flex;justify-content:center}
+.gate-err{color:#e08a8a;font-size:12.5px;margin-top:14px;min-height:16px}
+</style>
+<script>
+(function(){
+  const gate=document.getElementById('gate');
+  window.s51gate=function(){gate.hidden=false};
+  async function boot(){
+    var cfg={};
+    try{cfg=await (await fetch('/api/config')).json()}catch(e){}
+    try{var me=await fetch('/api/me');if(me.ok){gate.hidden=true;return}}catch(e){}
+    gate.hidden=false;
+    if(!cfg.clientId){document.getElementById('gate-err').textContent='إعداد تسجيل الدخول لسه مش مكتمل على السيرفر.';return}
+    await new Promise(function(r){if(window.google&&window.google.accounts)return r();var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=r;sc.onerror=r;document.head.appendChild(sc)});
+    if(!(window.google&&window.google.accounts)){document.getElementById('gate-err').textContent='مفيش اتصال بجوجل. جرب تاني.';return}
+    google.accounts.id.initialize({client_id:cfg.clientId,callback:async function(res){
+      var r=await fetch('/api/auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({credential:res.credential})});
+      if(r.ok){location.reload()}else{document.getElementById('gate-err').textContent='تسجيل الدخول مرفوض، جرب تاني.'}
+    }});
+    google.accounts.id.renderButton(document.getElementById('gbtn'),{theme:'filled_blue',size:'large',text:'signin_with',locale:'ar',width:280});
+  }
+  boot();
 })();
 </script>
 </body>
