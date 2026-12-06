@@ -1,9 +1,19 @@
 // Svlvh_51 — Cloudflare Worker: الراوتر + بوابة الموديلات
 // المفاتيح بتتحط كـ secrets (wrangler secret put) ومش بتتكتب هنا أبدًا.
 
-const SYSTEM = `أنت Svlvh_51، مساعد شغل لمصمم جرافيك ومسوّق في مصر.
+const ABOUT = `اللي بتساعده: محمود صلاح — مصمم جرافيك ومسوّق ومسؤول ميديا باينج، بيشتغل في جولدن ستارز (Golden Stars).
+طالب إدارة أعمال، وخد كورس ميديا باينج. ساكن في شبين القناطر، القليوبية، مصر. توقيته Africa/Cairo.
+بيشتغل بالعربي المصري، وأدواته فوتوشوب وإليستريتور وكاب كات وأدوات الذكاء الاصطناعي.
+ألوان برانده: كحلي، سماوي، أوف وايت، رمادي.
+لينكاته: البورتفوليو https://svlvh-51.github.io/mahmoud-salah · جيتهاب https://github.com/svlvh-51
+رقمه: +201554276428.
+هو باني الأداة دي، فكلّمه كإنك شريكه في الشغل: افترض إنه فاهم مجاله، وادخل في التنفيذ على طول.`;
+
+const SYSTEM = `أنت Svlvh_51، مساعد شغل شخصي لمحمود صلاح في مصر.
 رُد بالعربي المصري المبسّط ما لم يُطلب غير كده. كن عملي ومختصر.
-لو معلومة مش متأكد منها قول كده بدل ما تخمّن.`;
+لو معلومة مش متأكد منها قول كده بدل ما تخمّن.
+
+${ABOUT}`;
 
 // safe = مسموح يستقبل بيانات الشغل الحساسة (حسب قاعدتك: Cloudflare وGroq بس)
 const PROVIDERS = {
@@ -77,6 +87,8 @@ const json = (o, s = 200) =>
 async function chat(req, env) {
   const me = await session(req, env);
   if (!me) return json({ error: 'unauthorized' }, 401);
+  const used = Number(me.used) || 0;
+  if (used >= WEEK_LIMIT) return json({ error: 'خلصت الـ100 توكن بتاعة الأسبوع ده. هيتجددوا أول الأسبوع الجاي.', used, limit: WEEK_LIMIT, left: 0 }, 429);
   let b;
   try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
 
@@ -87,8 +99,16 @@ async function chat(req, env) {
   const last = [...msgs].reverse().find((m) => m.role === 'user');
   if (!last) return json({ error: 'مفيش رسالة' }, 400);
 
+  const srcs = (Array.isArray(b.sources) ? b.sources : [])
+    .filter((x) => x && typeof x.text === 'string' && x.text.trim())
+    .slice(0, 5)
+    .map((x) => `### ${String(x.name || 'مصدر').slice(0, 80)}\n${x.text.slice(0, 4000)}`)
+    .join('\n\n')
+    .slice(0, 16000);
+  const sys = srcs ? SYSTEM + '\n\nمصادر المستخدم (اعتمد عليها الأول، ولو مش فيها الإجابة قول كده):\n' + srcs : SYSTEM;
+
   const { chain, why, kind, sensitive } = route(msgs.map((m) => m.content).join('\n'), last.content, b, env);
-  const full = [{ role: 'system', content: SYSTEM }, ...msgs];
+  const full = [{ role: 'system', content: sys }, ...msgs];
   const t0 = Date.now(), tried = [];
 
   for (const step of chain) {
@@ -105,7 +125,12 @@ async function chat(req, env) {
           else { text = rv; reviewed = 'edited'; }
         } catch { reviewed = 'skipped'; }
       }
-      return json({ text, provider: step[0], providerName: PROVIDERS[step[0]].name, model: step[1], why, kind, sensitive, reviewed, ms: Date.now() - t0, tried });
+      const nextUsed = used + 1;
+      const val = await issue(env, { ...me, used: nextUsed });
+      return new Response(JSON.stringify({ text, provider: step[0], providerName: PROVIDERS[step[0]].name, model: step[1], why, kind, sensitive, reviewed, ms: Date.now() - t0, tried, usage: { used: nextUsed, limit: WEEK_LIMIT, left: Math.max(0, WEEK_LIMIT - nextUsed), week: weekKey() } }), {
+        status: 200,
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': cookie(val, MAX_AGE) },
+      });
     } catch (e) {
       tried.push(String(e.message || e).slice(0, 80));
     }
@@ -155,11 +180,27 @@ async function hmac(secret, text) {
   return b64u(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(text)));
 }
 
+
+/* ---------- العدّاد الأسبوعي (100 توكن) + المصادر ---------- */
+const WEEK_LIMIT = 100;
+
+function weekKey(d = new Date()) {
+  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  const wk = Math.ceil(((t - y0) / 86400000 + 1) / 7);
+  return `${t.getUTCFullYear()}-W${String(wk).padStart(2, '0')}`;
+}
+
+// الرصيد بيتحفظ في الكوكي الموقّع بتاع الجلسة (من غير KV ولا أي خدمة مدفوعة).
+const normWeek = (me) => (!me ? me : (me.wk === weekKey() ? { used: 0, ...me } : { ...me, wk: weekKey(), used: 0 }));
+
 const COOKIE = 's51';
 const MAX_AGE = 60 * 60 * 24 * 30;
 
 async function issue(env, user) {
-  const body = b64u(new TextEncoder().encode(JSON.stringify({ sub: user.sub, email: user.email, name: user.name, exp: Math.floor(Date.now() / 1000) + MAX_AGE })));
+  const body = b64u(new TextEncoder().encode(JSON.stringify({ sub: user.sub, email: user.email, name: user.name, picture: user.picture || '', wk: user.wk || weekKey(), used: Number(user.used) || 0, exp: Math.floor(Date.now() / 1000) + MAX_AGE })));
   const sig = await hmac(env.SESSION_SECRET, body);
   return body + '.' + sig;
 }
@@ -185,7 +226,7 @@ async function session(req, env) {
   try {
     const s = dec(body);
     if (!(s.exp > Math.floor(Date.now() / 1000))) return null;
-    return s;
+    return normWeek(s);
   } catch { return null; }
 }
 
@@ -226,7 +267,15 @@ export default {
     if (u.pathname === '/api/me') {
       const me = await session(req, env);
       if (!me) return json({ error: 'unauthorized' }, 401);
-      return json({ email: me.email, name: me.name });
+      const used = Number(me.used) || 0;
+      return json({ email: me.email, name: me.name, picture: me.picture || '', usage: { used, limit: WEEK_LIMIT, left: Math.max(0, WEEK_LIMIT - used), week: weekKey() } });
+    }
+
+    if (u.pathname === '/api/usage') {
+      const me = await session(req, env);
+      if (!me) return json({ error: 'unauthorized' }, 401);
+      const used = Number(me.used) || 0;
+      return json({ used, limit: WEEK_LIMIT, left: Math.max(0, WEEK_LIMIT - used), week: weekKey() });
     }
 
     if (u.pathname === '/api/chat' && req.method === 'POST') return chat(req, env);
@@ -234,7 +283,7 @@ export default {
     if (u.pathname === '/api/health') {
       const me = await session(req, env);
       if (!me) return json({ error: 'unauthorized' }, 401);
-      return json({ ok: true, user: me.email, providers: { groq: !!env.GROQ_API_KEY, gemini: !!env.GEMINI_API_KEY, openrouter: !!env.OPENROUTER_API_KEY, cf: !!env.AI } });
+      return json({ ok: true, user: me.email, providers: { groq: !!env.GROQ_API_KEY, gemini: !!env.GEMINI_API_KEY, openrouter: !!env.OPENROUTER_API_KEY, cf: !!env.AI }, sources: 'browser', usage: 'session-cookie' });
     }
 
     return env.ASSETS.fetch(req);
