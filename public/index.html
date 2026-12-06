@@ -18,7 +18,7 @@
   --text:#E8EFF5; --text-dim:#9DB0BE;
   --bubble-user:#86BBDB; --bubble-user-text:#0d1d29; --bubble-user-meta:rgba(13,29,41,.55);
   --shadow:0 18px 50px rgba(0,0,0,.35);
-  --rail:76px; --panel:286px;
+  --rail:76px; --panel:76px;
 }
 html[data-theme="light"]{
   --navy:#F4F7FA; --navy-deep:#E7EDF3; --navy-soft:#FFFFFF; --navy-card:#FFFFFF;
@@ -66,7 +66,7 @@ html[data-theme="light"] .rail{background:linear-gradient(180deg,#fff,#F4F7FA)}
 .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--sky),#5f9dc4);color:#0d1d29;display:grid;place-items:center;font-weight:800;font-size:13px}
 
 /* ---------- context panel ---------- */
-.panel{
+.panel{position:relative;
   grid-column:2; display:flex; flex-direction:column; min-width:0; overflow:hidden;
   background:linear-gradient(180deg, rgba(27,50,67,.55), rgba(19,38,52,.35));
   border:1px solid var(--line); border-radius:20px; backdrop-filter:blur(14px);
@@ -283,6 +283,12 @@ html[data-theme="light"] .menu{background:#fff}
 .scrim{display:none}
 .app.panel-collapsed .panel-head{justify-content:center;padding:16px 0 10px}
 .app.panel-collapsed :is(.panel-title,.new-chat,.threads,.panel-foot){display:none}
+.app.panel-tight :is(.panel-title,.new-chat,.threads,.panel-foot){display:none}
+.app.panel-tight .panel-head{justify-content:center;padding:16px 0 10px}
+.panel-grip{position:absolute;inset-inline-start:-4px;top:0;bottom:0;width:9px;cursor:col-resize;touch-action:none;z-index:6}
+.panel-grip::after{content:'';position:absolute;inset-inline-start:4px;top:50%;transform:translateY(-50%);width:2px;height:38px;border-radius:2px;background:rgba(134,187,219,.35)}
+.panel:hover .panel-grip::after{background:rgba(134,187,219,.7)}
+@media (max-width:900px){.panel-grip{display:none}}
 .app.panel-collapsed #collapse svg{transform:scaleX(-1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.links circle{display:none}}
 @media (max-width:900px){
@@ -349,6 +355,9 @@ html[data-theme="light"] .menu{background:#fff}
 .c-btn.rec{background:#e05a5a;color:#fff;animation:pulse 1.1s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,90,90,.5)}50%{box-shadow:0 0 0 8px rgba(224,90,90,0)}}
 #undo.ready{color:var(--sky,#86bbdb)}
+.msg-acts{display:flex;gap:6px;margin-top:8px}
+.msg-acts button{width:28px;height:28px;border-radius:9px;border:1px solid rgba(134,187,219,.22);background:rgba(134,187,219,.06);color:var(--text-dim,#9DB0BE);font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.msg-acts button:hover{color:var(--sky,#86bbdb);border-color:rgba(134,187,219,.5)}
 .facts{list-style:none;padding:14px 16px;margin:0 0 14px;border-radius:14px;background:rgba(134,187,219,.07);border:1px solid rgba(134,187,219,.14);font-size:13px;line-height:2}
 .facts b{color:var(--sky,#86bbdb);font-weight:700}
 .facts a{color:var(--sky,#86bbdb)}
@@ -394,6 +403,7 @@ html[data-theme="light"] .menu{background:#fff}
   </aside>
 
   <aside class="panel" id="panel">
+    <div class="panel-grip" id="panel-grip" title="اسحب لتغيير العرض" role="separator" aria-orientation="vertical"></div>
     <div class="panel-head">
       <div class="panel-title" id="panel-title">محادثاتي</div>
       <button class="icon-btn" id="collapse" title="تصغير">
@@ -455,7 +465,7 @@ html[data-theme="light"] .menu{background:#fff}
 
     <section class="view" id="view-spaces">
       <div class="space-head">
-        <h2>مساحة: حملة أبواب Q4</h2>
+        <h2>مساحة جديدة</h2>
         <span class="crumb" id="crumb">5 خطوات · متصلة</span>
         <div class="top-actions">
           <button class="icon-btn" data-act="new" title="إضافة خطوة" aria-label="إضافة خطوة"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -468,31 +478,31 @@ html[data-theme="light"] .menu{background:#fff}
 
             <div class="node" style="left:900px;top:80px" data-id="per">
               <div class="node-h"><div class="ic">◈</div><div class="t">شخصية</div><button class="run" aria-label="شغّل"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button></div>
-              <div class="node-b" contenteditable="true" spellcheck="false"><span class="tag">برومبت</span><br>اتصرف كمراكت ريسرشر متخصص في سوق الأبواب في مصر.</div>
+              <div class="node-b" contenteditable="true" spellcheck="false"><span class="tag">برومبت</span><br>اتصرف كخبير في المجال اللي هحدده، واسألني عن أي تفاصيل ناقصة قبل ما تبدأ.</div>
               <div class="port in"></div><div class="port out"></div>
             </div>
 
             <div class="node" style="left:900px;top:300px" data-id="ref">
               <div class="node-h"><div class="ic">▤</div><div class="t">ريفيرنس</div><button class="run" aria-label="شغّل"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button></div>
-              <div class="node-b" contenteditable="true" spellcheck="false"><span class="tag">اتحلل ✓</span><br><strong>بريف حملة Q4.pdf</strong><br>الجمهور: متزوجين 30–45، القاهرة والجيزة.</div>
+              <div class="node-b" contenteditable="true" spellcheck="false"><span class="tag">مرجع</span><br>ارفع ملف من مصادرك أو الصق المرجع هنا.</div>
               <div class="port in"></div><div class="port out"></div>
             </div>
 
             <div class="node sel" style="left:580px;top:190px" data-id="req">
               <div class="node-h"><div class="ic">✎</div><div class="t">الطلب</div><button class="run" aria-label="شغّل"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button></div>
-              <div class="node-b" contenteditable="true" spellcheck="false"><span class="tag">برومبت</span><br>خطة محتوى 4 أسابيع، 3 بوستات أسبوعياً، بنبرة مصرية.</div>
+              <div class="node-b" contenteditable="true" spellcheck="false"><span class="tag">برومبت</span><br>اكتب طلبك هنا: المطلوب، الجمهور، الشكل، والمقاس.</div>
               <div class="port in"></div><div class="port out"></div>
             </div>
 
             <div class="node" style="left:260px;top:110px" data-id="res">
               <div class="node-h"><div class="ic">▣</div><div class="t">النتيجة</div><button class="run" aria-label="شغّل"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button></div>
-              <div class="node-b" contenteditable="true" spellcheck="false"><span class="tag">نص + 3 صور</span><br>خطة 4 أسابيع جاهزة، و3 فيجوالز بألوان البراند.</div>
+              <div class="node-b" contenteditable="true" spellcheck="false"><span class="tag">ناتج</span><br>هنا هيظهر الناتج.</div>
               <div class="port in"></div><div class="port out"></div>
             </div>
 
             <div class="node" style="left:260px;top:350px" data-id="edit">
               <div class="node-h"><div class="ic">↺</div><div class="t">تعديل</div><button class="run" aria-label="شغّل"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button></div>
-              <div class="node-b" contenteditable="true" spellcheck="false"><span class="tag">برومبت</span><br>خلي النبرة أقرب للمصري، وقصّر الكابشن لسطرين.</div>
+              <div class="node-b" contenteditable="true" spellcheck="false"><span class="tag">برومبت</span><br>اكتب التعديل المطلوب على الناتج.</div>
               <div class="port in"></div><div class="port out"></div>
             </div>
           </div>
@@ -547,7 +557,7 @@ ar:{chat:'الشات',spaces:'المساحات',sources:'المصادر',prompts
 en:{chat:'Chat',spaces:'Spaces',sources:'Sources',prompts:'Prompts',memory:'Memory',profile:'Profile',settings:'Settings',threads:'My chats',layers:'Space layers',newchat:'+ New chat',runall:'▶ Run all',proto:'Prototype · mock data',today:'Today',h1:'Sources gate runs before every reply',h2:'Memory keeps everything',h3:'Router picks the model for you',ph:'Type a message…'}};
 let lang='ar',view='chat';
 const t=k=>I[lang][k];
-function title(){$('#page-title').textContent=t(view);$('#panel-title').textContent=t(view==='spaces'?'layers':'threads')}
+function title(){$('#page-title').textContent=t(view);$('#panel-title').textContent=t('threads')}
 function setLang(l){lang=l;root.lang=l;root.dir=l==='ar'?'rtl':'ltr';$$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('#inp').placeholder=t('ph');$$('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));title();L('s51lang',l)}
 function setTheme(m){root.dataset.theme=m;$$('#theme button').forEach(b=>b.classList.toggle('on',b.dataset.theme===m));$('meta[name=theme-color]').content=m==='dark'?'#0b1721':'#F4F7FA';L('s51theme',m)}
 
@@ -570,7 +580,7 @@ const P={
 sources:`<div class="card drop" id="dropzone"><b>+ ارفع ملف</b><small>نصوص · PDF · صور — اضغط للاختيار (الحد 20 مصدر)</small></div><h3>ملفاتك</h3><div class="grid2" id="srclist"><div class="card"><small>بتحميل…</small></div></div>`,
 profile:'' ,
 prompts:`<h3>برومبتات جاهزة — كاملة مش عناوين</h3><p class="muted">اضغط أي برومبت، هيتكتب كامل في الشات وتعدّل اللي بين الأقواس.</p><div class="grid2">${PROMPTS.map((x,i)=>`<div class="card use" data-use="${i}"><b>${x.t}</b><small>${x.p.slice(0,80)}…</small></div>`).join('')}</div>`,
-memory:`<h3>الذاكرة بتحفظ كل حاجة، والمسح بطلبك إنت بس</h3>${['شغال في الماركتنج والتصميم','بيفضّل النبرة المصرية في الكابشنز','شغال على حملة الأبواب المضادة للصوت'].map(x=>`<div class="card row"><span>${x}</span><button class="del">مسح</button></div>`).join('')}`,
+memory:`<h3>الذاكرة</h3><div class="card"><small>الذاكرة فاضية لحد ما تحفظ حاجة بنفسك. مفيش أي بيانات جاهزة أو وهمية هنا.</small></div>`,
 settings:`<h3>الراوتر</h3><div class="card" id="healthcard"><b>بيتحقق من الموديلات…</b><small>—</small></div><h3>القواعد</h3>${[['حماية بيانات الشغل','الشغل الحساس يروح Cloudflare وGroq بس',1],['مراجعة الرد قبل العرض','الموديلات بتراجع على بعض',1],['الذاكرة','حفظ المحادثات والتفضيلات',1]].map(x=>`<div class="card row"><div><b>${x[0]}</b><small>${x[1]}</small></div><button class="sw" aria-pressed="${!!x[2]}" aria-label="${x[0]}"></button></div>`).join('')}`};
 ['sources','prompts','memory','settings'].forEach(n=>$('#pg-'+n).innerHTML=P[n]);
 $('#chips').innerHTML=PROMPTS.slice(0,4).map((x,i)=>`<button class="chip" data-use="${i}">${x.t}</button>`).join('');
@@ -579,7 +589,7 @@ function go(v,push=true){
   $$('#nav a').forEach(a=>{const on=a.dataset.view===v;a.classList.toggle('active',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   names.forEach(n=>$('#view-'+n).classList.toggle('on',n===v));
   $('#model-pill').style.display=v==='chat'?'':'none';
-  $('#panel-threads').hidden=v==='spaces';
+
   title();app.classList.remove('drawer');
   if(push)history.replaceState(null,'','#'+v);
   if(v==='spaces')requestAnimationFrame(()=>{layout();fit(true)});
@@ -594,6 +604,7 @@ const chat=$('#chat'),inp=$('#inp');let busy=false;
 const scrollDown=()=>{chat.scrollTop=chat.scrollHeight};
 function grow(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,130)+'px'}
 function add(who,html){const m=document.createElement('div');m.className='msg '+who;m.innerHTML=`<div class="who">${who==='bot'?'51':'م'}</div><div class="bubble">${html}</div>`;chat.appendChild(m);scrollDown();return m}
+const ACTS=`<div class="msg-acts"><button data-mact="say" title="اسمع الرد" aria-label="اسمع الرد">🔊</button><button data-mact="copy" title="انسخ الرد" aria-label="انسخ الرد">⧉</button><button data-mact="share" title="شارك الرد" aria-label="شارك الرد">↗</button></div>`;
 const now=()=>new Date().toLocaleTimeString(lang==='ar'?'ar-EG-u-nu-latn':'en-US',{hour:'numeric',minute:'2-digit'});
 const R=[[/تصميم|بريف|ملف|تحليل|خطة|منافس|plan|brief|analy/i,'Gemini · 2.5 Pro','محتاج فهم ملفاتك','4.1',1],[/[\s\S]/,'Groq · llama-3.3-70b','سؤال سريع','1.0',0]];
 const hist=[],KEY='s51key';
@@ -619,7 +630,9 @@ async function send(){
     hist.push({role:'assistant',content:d.text});
     const nm=`${d.providerName} · ${d.model.split('/').pop()}`;
     pill.innerHTML=`<span>${esc(nm)}</span><span class="model-why">· ${esc(d.why)}</span>`;
+    bub.dataset.raw=d.text;
     bub.innerHTML=`${d.sensitive?'<span class="tag">بيانات حساسة · مسار آمن</span>':''}${fmt(d.text)}<div class="meta"><b>${esc(nm)}</b>${d.reviewed==='edited'?'<span>اتراجع وانعدل</span>':d.reviewed==='ok'?'<span>اتراجع ✓</span>':''}<span>${(d.ms/1000).toFixed(1)} ثانية</span></div>`;
+    bub.insertAdjacentHTML('beforeend',ACTS);
   }catch(e){
     hist.pop();pill.innerHTML='<span>مفيش موديل شغال</span>';
     bub.innerHTML=`<span class="tag">مشكلة</span>${e instanceof TypeError?'مفيش اتصال بالـ Worker. افتح الموقع من رابط الـ Worker مش من الملف مباشرة.':esc(e.message)}`;
@@ -639,19 +652,36 @@ function undo(){if(!UNDO.length)return toast('مفيش حاجة أترجع');inp
 $('#undo').onclick=undo;
 inp.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')){e.preventDefault();undo()}});
 
-/* تسجيل صوتي -> نص (تحويل المتصفح نفسه، مجاني) */
+/* تسجيل صوتي -> نص (تحويل المتصفح نفسه، مجاني) — بيفضل سامع لحد ما يوقف بنفسه */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,recOn=false;
+let rec=null,micOn=false,micBase='';
+function micUI(on){$('#mic').classList.toggle('rec',on)}
+function startRec(){
+  if(!SR)return;
+  rec=new SR();
+  rec.lang=lang==='ar'?'ar-EG':'en-US';
+  rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+  rec.onstart=()=>{micOn=true;micUI(true)};
+  rec.onresult=ev=>{
+    let fin='',intr='';
+    for(let i=0;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)fin+=r[0].transcript;else intr+=r[0].transcript}
+    setInput(micBase+fin+intr,false);grow();
+  };
+  rec.onerror=ev=>{
+    if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){micOn=false;micUI(false);toast('لازم تسمح للميكروفون من إعدادات المتصفح')}
+  };
+  rec.onend=()=>{
+    if(!micOn)return;
+    micBase=inp.value?inp.value.replace(/\s*$/,'')+' ':'';
+    setTimeout(()=>{if(micOn){try{startRec()}catch(e){}}},250);
+  };
+  try{rec.start()}catch(e){}
+}
 $('#mic').onclick=()=>{
   if(!SR)return toast('المتصفح ده مش بيدعم تحويل الصوت لنص. افتح الموقع من كروم.');
-  if(recOn){try{rec.stop()}catch(e){}return}
-  rec=new SR();rec.lang=lang==='ar'?'ar-EG':'en-US';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-  const base=inp.value?inp.value.replace(/\s*$/,'')+' ':'';
-  rec.onstart=()=>{recOn=true;$('#mic').classList.add('rec');toast('بتسمعك… اتكلم')};
-  rec.onend=()=>{recOn=false;$('#mic').classList.remove('rec')};
-  rec.onerror=e=>{recOn=false;$('#mic').classList.remove('rec');toast(e.error==='not-allowed'?'لازم تسمح للميكروفون من إعدادات المتصفح':'مشكلة في التسجيل: '+e.error)};
-  rec.onresult=ev=>{let out='';for(let i=0;i<ev.results.length;i++)out+=ev.results[i][0].transcript;setInput(base+out,false);grow()};
-  try{rec.start()}catch(e){toast('مش قادر يبدأ التسجيل')}
+  if(micOn){micOn=false;micUI(false);try{rec&&rec.stop()}catch(e){}toast('وقف التسجيل');return}
+  micBase=inp.value?inp.value.replace(/\s*$/,'')+' ':'';
+  startRec();toast('بتسمعك… اتكلم وهيفضل سامع لحد ما توقف');
 };
 
 /* المصادر: بتتحفظ في المتصفح، وبتتبعت مع كل سؤال */
@@ -715,21 +745,16 @@ async function renderProfile(){
     <div class="prof-id"><b>${esc(me.name||'بدون اسم')}</b><small>${esc(me.email||'')}</small></div>
   </div>
   <div class="card"><small>الاسم والصورة جايين من حساب جوجل اللي سجّلت بيه، وبيتغيروا لو غيرتهم في حسابك.</small>${me.picture?'':'<div id="grefresh" style="margin-top:10px"></div><small style="display:block;margin-top:6px">صورتك لسه مش واصلة — دوس الزرار ده وهتتجيب من حسابك.</small>'}</div>
-  <h3>رصيد الأسبوع</h3>
-  <div class="card">
-    <div class="prof-row"><b>${left} توكن فاضل</b><small>من ${lim} كل أسبوع · استخدمت ${used}</small></div>
-    <div class="bar"><i style="width:${pct}%"></i></div>
-    <small>بيتجدد مع بداية الأسبوع${u.week?' ('+esc(u.week)+')':''}. التخزين مجاني: المصادر على جهازك، والرصيد في جلسة حسابك.</small>
-  </div>
-  <h3>بيانات الشغل</h3>
-  <ul class="facts">
-    <li><b>الشغل:</b> مصمم جرافيك في جولدن ستارز · تسويق وميديا باينج</li>
-    <li><b>الدراسة:</b> طالب إدارة أعمال · كورس ميديا باينج</li>
-    <li><b>المكان:</b> شبين القناطر، القليوبية، مصر · Africa/Cairo</li>
-    <li><b>الأدوات:</b> فوتوشوب · إليستريتور · كاب كات · أدوات AI</li>
-    <li><b>ألوان البراند:</b> كحلي · سماوي · أوف وايت · رمادي</li>
-    <li><b>لينكات:</b> <a href="https://svlvh-51.github.io/mahmoud-salah" target="_blank" rel="noopener">البورتفوليو</a> · <a href="https://github.com/svlvh-51" target="_blank" rel="noopener">جيتهاب</a></li>
-  </ul>
+  <h3>الاستهلاك النهاردة</h3>
+  ${(u.providers||[]).map(pv=>{
+    const lim=pv.limit, used=pv.used||0, pct=lim?Math.min(100,Math.round(used/lim*100)):0;
+    const limitTxt=lim?(pv.id==='cf'?lim.toLocaleString('en')+' Neuron/يوم مجانًا':lim.toLocaleString('en')+' '+pv.unit):'بيتقرأ من المزوّد بعد أول طلب';
+    return `<div class="card">
+      <div class="prof-row"><b>${esc(pv.name)}</b><small>${used} طلب النهاردة</small></div>
+      ${lim?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}
+      <small>الحد: ${limitTxt}${pv.remaining!=null?' · فاضل '+Number(pv.remaining).toLocaleString('en')+' حسب المزوّد':''}${pv.reset?' · بيتجدد '+esc(pv.reset):''} · <a href="${esc(pv.doc)}" target="_blank" rel="noopener">الحدود من المزوّد</a></small>
+    </div>`}).join('')||'<div class="card"><small>مفيش مزوّد متاح على السيرفر.</small></div>'}
+  <div class="card"><small>الأرقام دي من المزوّد نفسه (هيدرز الحدود) — مفيش سقف من عندنا، ومفيش أي حاجة مدفوعة.</small></div>
   <button class="btn-out" id="signout">تسجيل الخروج</button>`;
   $('#signout').onclick=async()=>{try{await fetch('/api/logout')}catch(e){}location.reload()};
   if(!me.picture&&window.s51refresh)window.s51refresh($('#grefresh'),renderProfile);
@@ -832,6 +857,25 @@ $$('[data-act]').forEach(b=>b.addEventListener('click',()=>{
 document.addEventListener('click',e=>{
   const g=(s)=>e.target.closest(s);let x;
   if(x=g('[data-add]'))return addNode(x.dataset.add);
+  if(x=g('[data-mact]')){
+    const bub=x.closest('.bubble'), raw=bub?(bub.dataset.raw||bub.innerText):'', act=x.dataset.mact;
+    if(!raw)return;
+    if(act==='say'){
+      if(!window.speechSynthesis)return toast('المتصفح ده مش بيدعم القراءة الصوتية');
+      if(speechSynthesis.speaking){speechSynthesis.cancel();return toast('اتوقف')}
+      const u=new SpeechSynthesisUtterance(raw);u.lang=lang==='ar'?'ar-EG':'en-US';u.rate=1;
+      u.onend=()=>toast('خلص');speechSynthesis.speak(u);return toast('بيقرأ الرد…');
+    }
+    if(act==='copy'){
+      (navigator.clipboard?navigator.clipboard.writeText(raw):Promise.reject()).then(()=>toast('اتنسخ ✓')).catch(()=>toast('مش قادر أنسخ — حدد النص وانسخه'));
+      return;
+    }
+    if(act==='share'){
+      if(navigator.share){navigator.share({text:raw}).catch(()=>{});return}
+      (navigator.clipboard?navigator.clipboard.writeText(raw):Promise.reject()).then(()=>toast('المشاركة مش متاحة هنا — الرد اتنسخ')).catch(()=>toast('المشاركة مش متاحة هنا'));
+      return;
+    }
+  }
   if(x=g('[data-use]')){const i=Number(x.dataset.use);go('chat');setInput(PROMPTS[i]?PROMPTS[i].p:x.dataset.use);grow();inp.focus();return}
   if(x=g('[data-toast]'))return toast(x.dataset.toast);
   if(x=g('.sw'))return x.setAttribute('aria-pressed',x.getAttribute('aria-pressed')!=='true');
@@ -849,6 +893,26 @@ $$('.threads').forEach(u=>u.addEventListener('click',e=>{const li=e.target.close
 $('.new-chat').onclick=()=>{hist.length=0;chat.innerHTML=EMPTY;go('chat');app.classList.remove('drawer');toast(lang==='ar'?'محادثة جديدة':'New chat')};
 addEventListener('hashchange',()=>go(location.hash.slice(1),false));
 addEventListener('resize',()=>{if(view==='spaces')fit(true)});
+
+/* عرض لوحة محادثاتي: نفس عرض الشريط، واسحب بالماوس لتوسيعها */
+const panelEl=$('#panel'),grip=$('#panel-grip');
+function setPanel(w,save=true){
+  w=Math.max(64,Math.min(420,Math.round(w)));
+  root.style.setProperty('--panel',w+'px');
+  app.classList.toggle('panel-tight',w<130);
+  if(save)L('s51panel',String(w));
+}
+setPanel(Number(L('s51panel')||76),false);
+if(grip){
+  grip.addEventListener('pointerdown',e=>{
+    e.preventDefault();try{grip.setPointerCapture(e.pointerId)}catch(_){}
+    const rtl=getComputedStyle(root).direction==='rtl';
+    const startX=e.clientX,startW=panelEl.getBoundingClientRect().width;
+    const move=ev=>{const dx=ev.clientX-startX;setPanel(rtl?startW-dx:startW+dx)};
+    const up=()=>{grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',up);grip.removeEventListener('pointercancel',up)};
+    grip.addEventListener('pointermove',move);grip.addEventListener('pointerup',up);grip.addEventListener('pointercancel',up);
+  });
+}
 
 /* لوحة المفاتيح على الموبايل: الشاشة تتظبط على الارتفاع الفعلي */
 const vv=window.visualViewport;
